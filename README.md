@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Landing Page Generator
 
-## Getting Started
+A marketer fills in a campaign brief. Claude writes the page copy in the c3digitus style, the app previews it with the brand's React components, and saves it to Sanity as a **draft**. Nothing goes live until someone reviews and publishes it in the Sanity Studio.
 
-First, run the development server:
+- `/` generator (brief form + live preview)
+- `/studio` embedded Sanity Studio: edit and publish drafts
+- `/p/<slug>` the published landing page
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Built with Next.js 16 (App Router), Sanity, the Anthropic SDK (`claude-opus-5-5`, structured outputs) and Tailwind CSS.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill in:
+   - `ANTHROPIC_API_KEY`: from the Claude Console. You can also run `ant auth login` instead of setting a key locally.
+   - `SANITY_API_WRITE_TOKEN`: sanity.io/manage > project > API > Tokens > add an **Editor** token.
+   - `APP_PASSCODE`: any passcode; users type it on the generator page.
+3. In sanity.io/manage > API > CORS origins, add `http://localhost:3000` (and your Vercel URL later), with credentials allowed, so the Studio can log in.
+4. `npm run dev` and open http://localhost:3000.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy (Vercel)
 
-## Learn More
+Import the GitHub repo in Vercel, add the same environment variables under Settings > Environment Variables, deploy, then add the Vercel URL to Sanity's CORS origins.
 
-To learn more about Next.js, take a look at the following resources:
+## How the AI is kept honest
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- The model may only use facts from the brief: no invented statistics, clients or testimonials. Proof figures appear only if the marketer typed them.
+- The button text and link come from the brief, never from the model, and the link must be `http(s)`.
+- Output is validated against a schema (`lib/page.ts`) before it is shown or saved.
+- Pages are saved as drafts; a human publishes them.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Study data
 
-## Deploy on Vercel
+Each saved draft records the participant code, the seconds from the first keystroke to a generated page, and to saving. Export them from Sanity (Vision tool or `npx sanity documents query`) for the analysis.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tests
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm test` runs the brief-validation tests.
