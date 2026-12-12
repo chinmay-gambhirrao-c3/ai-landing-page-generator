@@ -31,7 +31,7 @@ function checkPasscode(passcode: string) {
 export async function generatePage(input: Brief, passcode: string): Promise<Result<PageContent>> {
   if (!checkPasscode(passcode)) return { ok: false, error: "Wrong passcode." };
   const brief = BriefSchema.safeParse(input);
-  if (!brief.success) return { ok: false, error: "Please fill in every required field (the CTA link must start with https://)." };
+  if (!brief.success) return { ok: false, error: brief.error.issues[0].message };
 
   const b = brief.data;
   try {

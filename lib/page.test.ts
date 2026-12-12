@@ -27,3 +27,9 @@ test("rejects a missing required field", () => {
 test("slugify makes URL-safe slugs", () => {
   assert.equal(slugify("  Spring CNC Launch — 2027!  "), "spring-cnc-launch-2027");
 });
+
+test("names the field that failed", () => {
+  const r = BriefSchema.safeParse({ ...brief, offering: "shoes", ctaUrl: "https://c3digitus.com" });
+  assert.match(r.error!.issues[0].message, /What are we promoting/);
+  assert.equal(r.error!.issues.length, 1); // the link itself is valid
+});

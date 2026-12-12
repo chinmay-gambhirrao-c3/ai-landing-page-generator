@@ -2,13 +2,13 @@ import { z } from "zod";
 
 // What a marketer types in. Validated on the server: it comes from the browser.
 export const BriefSchema = z.object({
-  campaign: z.string().trim().min(3).max(120),
-  offering: z.string().trim().min(10).max(1500),
-  audience: z.string().trim().min(3).max(300),
-  keyMessage: z.string().trim().min(3).max(500),
-  proof: z.string().trim().max(1500),
-  ctaLabel: z.string().trim().min(2).max(40),
-  ctaUrl: z.url({ protocol: /^https?$/ }), // blocks javascript: links in the rendered CTA
+  campaign: z.string().trim().min(3, "Campaign name: at least 3 characters.").max(120, "Campaign name: at most 120 characters."),
+  offering: z.string().trim().min(10, "What are we promoting: describe it in at least 10 characters.").max(1500, "What are we promoting: at most 1500 characters."),
+  audience: z.string().trim().min(3, "Who is it for: at least 3 characters.").max(300, "Who is it for: at most 300 characters."),
+  keyMessage: z.string().trim().min(3, "Key message: at least 3 characters.").max(500, "Key message: at most 500 characters."),
+  proof: z.string().trim().max(1500, "Proof points: at most 1500 characters."),
+  ctaLabel: z.string().trim().min(2, "Button text: at least 2 characters.").max(40, "Button text: at most 40 characters."),
+  ctaUrl: z.url({ protocol: /^https?$/, error: "Button link must be a full web address starting with https://" }), // blocks javascript: links in the rendered CTA
 });
 export type Brief = z.infer<typeof BriefSchema>;
 
