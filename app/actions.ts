@@ -13,6 +13,9 @@ Rules:
 - benefits: exactly 3 items. process: 3 steps. faq: 3 to 5 questions a buyer in this audience would ask.
 - seoTitle under 60 characters, seoDescription under 155 characters.`;
 
+// Control condition for the evaluation: same model and output structure, no voice or no-invention rules.
+const BASELINE = "You are a marketing copywriter. Write landing page content for this brief.";
+
 // Sanity Studio needs a unique _key on every array item to edit it.
 function withKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map((v) => ({ _key: crypto.randomUUID().slice(0, 12), ...(withKeys(v) as object) }));
@@ -28,7 +31,7 @@ function checkPasscode(passcode: string) {
   return Boolean(expected) && passcode === expected;
 }
 
-export async function generatePage(input: Brief, passcode: string): Promise<Result<PageContent>> {
+export async function generatePage(input: Brief, passcode: string, mode: "guarded" | "baseline" = "guarded"): Promise<Result<PageContent>> {
   if (!checkPasscode(passcode)) return { ok: false, error: "Wrong passcode." };
   const brief = BriefSchema.safeParse(input);
   if (!brief.success) return { ok: false, error: brief.error.issues[0].message };
@@ -41,7 +44,7 @@ export async function generatePage(input: Brief, passcode: string): Promise<Resu
       output_config: { effort: "medium", format: betaZodOutputFormat(PageSchema) },
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: SYSTEM,
+      system: mode === "baseline" ? BASELINE : SYSTEM,
       messages: [
         {
           role: "user",
